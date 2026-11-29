@@ -20,14 +20,16 @@ export async function freshDb() {
   await admin.query(`create database ${name}`);
   await admin.end();
   const pool = new pg.Pool({ ...PG, database: name, max: 4 });
+  pool.on('error', () => {});
   await pool.query(readFileSync(root + 'tests/supabase_stub.sql', 'utf8'));
   await pool.query(readFileSync(root + 'supabase/schema.sql', 'utf8'));
   const drop = async () => {
     await pool.end();
     const a = new pg.Client({ ...PG, database: 'postgres' });
+    a.on('error', () => {});
     await a.connect();
-    await a.query(`drop database if exists ${name} with (force)`);
-    await a.end();
+    await a.query(`drop database if exists ${name} with (force)`).catch(() => {});
+    await a.end().catch(() => {});
   };
   return { pool, name, drop };
 }
