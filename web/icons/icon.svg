@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tartozáskezelő: napszemüveges unikornis pénzzel">
+<defs>
+  <clipPath id="ic"><rect width="512" height="512" rx="112"/></clipPath>
+  <radialGradient id="glow" cx=".7" cy=".3" r=".7"><stop offset="0" stop-color="#ff8fd8" stop-opacity=".45"/><stop offset="1" stop-color="#ff8fd8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#ffd25e"/><stop offset="1" stop-color="#f4a63a"/></linearGradient>
+  <linearGradient id="note" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8ffe0"/><stop offset="1" stop-color="#7dffc8"/></linearGradient>
+</defs>
+<g clip-path="url(#ic)">
+  <rect width="512" height="512" fill="#6b4cff"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <!-- bankjegy matricaként, a pénzérme mögött -->
+  <g transform="translate(346 112) rotate(-14)">
+    <rect x="-128" y="-74" width="256" height="148" rx="22" fill="#fff"/>
+    <rect x="-116" y="-62" width="232" height="124" rx="14" fill="url(#note)" stroke="#1b1433" stroke-width="5"/>
+    <rect x="-100" y="-46" width="200" height="92" rx="8" fill="none" stroke="#1b1433" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <circle cx="70" cy="-6" r="28" fill="#fffdf5" stroke="#1b1433" stroke-width="4"/>
+    <path transform="translate(70 -6)" d="M0 -17 l4.6 12.4 12.4 4.6 -12.4 4.6 -4.6 12.4 -4.6 -12.4 -12.4 -4.6 12.4 -4.6 z" fill="#ff8fd8" stroke="#1b1433" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <!-- nagy pénzérme -->
+  <g transform="translate(340 236)">
+    <circle r="112" fill="#fff"/>
+    <circle r="100" fill="url(#gold)" stroke="#1b1433" stroke-width="5"/>
+    <circle r="78" fill="none" stroke="#1b1433" stroke-width="4"/>
+    <circle r="78" fill="none" stroke="#fff6cf" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round" transform="scale(.9)"/>
+    <text y="27" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="78" fill="#1b1433" letter-spacing="-2">Ft</text>
+    <path d="M-62 -52 A82 82 0 0 1 -6 -82" stroke="#fff" stroke-opacity=".8" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- kis euróérme -->
+  <g transform="translate(446 384)">
+    <circle r="56" fill="#fff"/>
+    <circle r="46" fill="#c4a0ff" stroke="#1b1433" stroke-width="4.5"/>
+    <circle r="34" fill="none" stroke="#1b1433" stroke-width="3"/>
+    <text y="16" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="46" fill="#1b1433">€</text>
+  </g>
+  <!-- unikornis (a panniponi matrica-jel) -->
+  <g transform="translate(-58 168) scale(1.9)">  <defs>
+    <linearGradient id="pp-mane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fd8"/><stop offset=".35" stop-color="#b98cff"/><stop offset=".7" stop-color="#7cc4ff"/><stop offset="1" stop-color="#7dffc8"/></linearGradient>
+    <linearGradient id="pp-horn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff8fd8"/></linearGradient>
+    <linearGradient id="pp-lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b1d55"/><stop offset=".6" stop-color="#120c26"/><stop offset="1" stop-color="#5a3aa8"/></linearGradient>
+  </defs>
+  <!-- fehér matricaszegély -->
+  <g fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round">
+    <path d="M117 64 L146 16 L132 75 Z"/>
+    <path d="M104 70 C88 64 72 74 68 90 C60 96 58 108 62 118 C54 126 52 140 58 150 C52 160 54 176 62 186 L122 186 C125 171 131 160 139 154 C148 160 159 164 170 160 C181 156 183 143 176 131 C165 113 152 95 139 79 C133 72 126 67 118 64 L106 46 Z"/>
+  </g>
+  <!-- fej -->
+  <path d="M66 186 C62 150 66 118 86 92 C93 82 99 75 104 70 L106 46 L118 64 C126 67 133 72 139 79 C152 95 165 113 176 131 C183 143 181 156 170 160 C159 164 148 160 139 154 C131 160 125 171 122 186 Z" fill="#f4efff" stroke="#1b1433" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- szarv -->
+  <path d="M117 64 L146 16 L132 75 Z" fill="url(#pp-horn)" stroke="#1b1433" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M124 52 L136 56 M130 41 L140 44" stroke="#1b1433" stroke-width="3" stroke-linecap="round"/>
+  <!-- sörény, homlokfürt -->
+  <path d="M104 70 C88 64 72 74 68 90 C60 96 58 108 62 118 C54 126 52 140 58 150 C52 160 54 176 62 186 L76 186 C72 174 74 164 80 158 C74 148 76 136 84 128 C80 118 84 106 92 100 C92 90 96 82 106 78 Z" fill="url(#pp-mane)" stroke="#1b1433" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M106 66 C113 70 117 78 115 89 C121 81 123 72 119 64 Z" fill="url(#pp-mane)" stroke="#1b1433" stroke-width="3" stroke-linejoin="round"/>
+  <!-- napszemüveg -->
+  <path d="M126 92 L166 102 C166 113 159 120 148 118 C137 116 130 108 126 92 Z" fill="url(#pp-lens)" stroke="#1b1433" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M136 99 L150 102" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/>
+  <path d="M126 92 L108 85" stroke="#1b1433" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- orr, vigyor -->
+  <circle cx="170" cy="141" r="2.4" fill="#1b1433"/>
+  <path d="M155 151 Q162 155 169 150" stroke="#1b1433" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <!-- csillagszikra -->
+  <path d="M150 74 l9 25 25 9 -25 9 -9 25 -9 -25 -25 -9 25 -9 z" fill="#fff"/>
+</g>
+</svg>

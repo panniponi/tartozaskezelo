@@ -10,6 +10,7 @@ Szerkeszteni nem tud, csak megjegyzést írhat, és jelezheti, hogy „utaltam�
 |---|---|
 | `web/index.html` | saját (admin) felület, e-mail + jelszó belépéssel |
 | `web/megosztas.html#<token>` | a megosztott oldal, amit az adós lát |
+| `web/icons/`, `web/manifest.webmanifest` | az app ikonja (napszemüveges póni pénzzel) és a telefonos „Főképernyőhöz adás” beállítás |
 | `web/config.js` | a Supabase-projekt **nyilvános** címe és kulcsa |
 | `supabase/schema.sql` | adatbázis: táblák, napló, jogosultság, függvények |
 | `tests/` | helyi tesztek (adatbázis + böngészős végigkattintás) |
