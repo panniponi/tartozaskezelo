@@ -45,6 +45,12 @@ test('teljes folyamat: elkülönítés, megosztás, jóváhagyás, napló', asyn
   const book = await rpc(db.pool, asA(), 'admin_add_item', {
     p_person_id: pAnna, p_direction: 'tartozik', p_kind: 'targy', p_title: 'Könyv',
     p_amount: 999, p_currency: 'HUF', p_occurred_on: null, p_due_on: null });
+  // tárgynál az ok elmenthető és javítható
+  const tent = await rpc(db.pool, asA(), 'admin_add_item', {
+    p_person_id: pBela, p_direction: 'tartozom', p_kind: 'targy', p_title: 'Sátor',
+    p_amount: null, p_currency: null, p_occurred_on: null, p_due_on: null, p_reason: '  túrához  ' });
+  await rpc(db.pool, asA(), 'admin_update_item', { p_id: tent, p_direction: 'tartozom', p_title: 'Sátor',
+    p_amount: null, p_currency: null, p_occurred_on: null, p_due_on: null, p_reason: 'balatoni túrához' });
   const belaItem = await rpc(db.pool, asA(), 'admin_add_item', {
     p_person_id: pBela, p_direction: 'tartozik', p_kind: 'penz', p_title: 'Béla titka',
     p_amount: 5000, p_currency: 'HUF', p_occurred_on: null, p_due_on: null });
@@ -56,6 +62,11 @@ test('teljes folyamat: elkülönítés, megosztás, jóváhagyás, napló', asyn
   assert.equal(bookRow.amount, null);
   assert.equal(bookRow.currency, null);
   assert.equal(anna.items.length, 3);
+
+  const tentRow = ov.find((p) => p.id === pBela).items.find((i) => i.id === tent);
+  assert.equal(tentRow.reason, 'balatoni túrához');
+  const tentLog = await rpc(db.pool, asA(), 'admin_log', { p_person_id: pBela });
+  assert.ok(tentLog.some((l) => l.old?.reason === 'túrához' && l.new?.reason === 'balatoni túrához'), 'az ok javítása a naplóban');
 
   // B semmit nem lát és nem módosíthat A adataiból
   assert.deepEqual(await rpc(db.pool, asB(), 'admin_overview'), []);

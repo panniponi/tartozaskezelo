@@ -57,9 +57,8 @@ function render(d) {
       </div>
       <div class="term" aria-hidden="true">
         <span class="dim">&gt; ${visible.length} nyitott tétel</span><br>
-        <span class="dim">&gt; ${b.pending ? `${b.pending} jelzésed vár` : 'nincs függő jelzés'}</span>
-        <div class="box">${b.pending ? `${esc(OWNER)} még nem hagyta jóvá` : 'minden naprakész'}</div>
-        <span class="run">${b.pending ? '… türelem' : '✓ rendben'}</span>
+        <div class="box">${b.pending ? `${b.pending} jelzésedet ${esc(OWNER)} még nem hagyta jóvá` : 'nincs jóváhagyásra váró jelzésed'}</div>
+        <span class="run">${b.pending ? '… jóváhagyásra vár' : '✓ minden rögzítve'}</span>
       </div>
     </section>
     <div class="tabs" role="tablist">

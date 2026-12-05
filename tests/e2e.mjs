@@ -43,12 +43,13 @@ try {
   await page.click('dialog [type=submit]');
   await page.waitForSelector('h1:has-text("Anna")');
 
-  const addItem = async ({ kind = 'penz', direction = 'tartozik', title, amount, currency = 'HUF', due }) => {
+  const addItem = async ({ kind = 'penz', direction = 'tartozik', title, amount, currency = 'HUF', due, reason }) => {
     await page.click('#add-item');
     await page.click(`dialog label:has([name=kind][value=${kind}])`);
     await page.click(`dialog label:has([name=direction][value=${direction}])`);
     await page.fill('dialog [name=title]', title);
     if (amount) await page.fill('dialog [name=amount]', amount);
+    if (reason) await page.fill('dialog [name=reason]', reason);
     if (kind === 'penz') await page.selectOption('dialog [name=currency]', currency);
     if (due) await page.fill('dialog [name=due_on]', due);
     await page.click('dialog [type=submit]');
@@ -56,11 +57,18 @@ try {
   };
   await addItem({ title: 'Koncertjegy', amount: '12 000', due: '2026-01-10' });
   await addItem({ title: 'Vacsora', amount: '20,5', currency: 'EUR', direction: 'tartozom' });
-  await addItem({ kind: 'targy', title: 'Dűne (könyv)' });
+  await addItem({ kind: 'targy', title: 'Dűne (könyv)', reason: 'nyaralásra vitte' });
+  assert.match(await page.textContent('.item:has-text("Dűne")'), /Oka: nyaralásra vitte/);
   await addItem({ kind: 'targy', title: 'Sátor', direction: 'tartozom' });
 
-  // hibás összeg
+  // hibás összeg (és: az ablak nem húzható oldalra)
   await page.click('#add-item');
+  {
+    const d = await page.evaluate(() => { const d = document.querySelector('dialog'); return [d.scrollWidth, d.clientWidth]; });
+    assert.ok(d[0] <= d[1], `az új tétel ablak oldalra húzható: ${d}`);
+    const pw = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.ok(pw <= 390, `a személy oldal oldalra húzható: ${pw}px`);
+  }
   await page.fill('dialog [name=title]', 'Rossz');
   await page.fill('dialog [name=amount]', '-5');
   await page.click('dialog [type=submit]');

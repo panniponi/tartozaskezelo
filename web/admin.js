@@ -156,8 +156,8 @@ function renderList() {
     ${sumHtml(allItems, allEntries, (b) => `
       <span class="dim">&gt; ${people.length} személy</span><br>
       <span class="dim">&gt; ${open} nyitott tétel</span>
-      <div class="box">${b.pending ? `${b.pending} jelzés jóváhagyásra vár` : 'nincs teendő'}</div>
-      <span class="run">${b.pending ? '! nézz rá' : '✓ minden rendben'}</span>`, totLines)}
+      <div class="box">${b.pending ? `${b.pending} „utaltam / visszaadtam” jelzés vár jóváhagyásra` : 'nincs jóváhagyásra váró jelzés'}</div>
+      <span class="run">${b.pending ? '! nézz rá' : '✓ nincs teendőd'}</span>`, totLines)}
     <p class="label"><span>Személyek</span><button class="btn btn-glass btn-sm" id="add-person">+ Új személy</button></p>
     ${people.length ? `<section class="people">${people.map(personCard).join('')}</section>`
       : '<div class="glass empty">Még nincs senki. Vedd fel az első személyt.</div>'}`;
@@ -205,8 +205,8 @@ function renderPerson(p) {
     ${sumHtml(p.items, p.entries, (b) => `
       <span class="dim">&gt; ${active.length} nyitott tétel</span><br>
       <span class="dim">&gt; link: ${p.share_enabled ? 'bekapcsolva' : 'kikapcsolva'}</span>
-      <div class="box">${b.pending ? `${b.pending} jelzés vár rád` : 'nincs függő jelzés'}</div>
-      <span class="run">${b.pending ? '! jóváhagyás' : '✓ naprakész'}</span>`)}
+      <div class="box">${b.pending ? `${b.pending} „utaltam / visszaadtam” jelzés vár jóváhagyásra` : 'nincs jóváhagyásra váró jelzés'}</div>
+      <span class="run">${b.pending ? '! nézz rá' : '✓ nincs teendőd'}</span>`)}
 
     <section class="glass kek" style="margin-top:18px">
       <div class="row" style="justify-content:space-between">
@@ -349,7 +349,7 @@ function bindItemActions(p, states) {
 }
 
 function itemForm(p, i = null) {
-  const v = i || { direction: 'tartozik', kind: 'penz', title: '', amount: '', currency: 'HUF', occurred_on: today(), due_on: '' };
+  const v = i || { direction: 'tartozik', kind: 'penz', title: '', reason: '', amount: '', currency: 'HUF', occurred_on: today(), due_on: '' };
   const radio = (name, val, label, disabled = false) =>
     `<label><input type="radio" name="${name}" value="${val}" ${v[name] === val ? 'checked' : ''} ${disabled ? 'disabled' : ''}><span>${label}</span></label>`;
   const form = openForm({
@@ -364,6 +364,8 @@ function itemForm(p, i = null) {
       </div></div>
       <label class="field"><span data-k="penz">Mi az oka?</span><span data-k="targy">Mi a tárgy?</span>
         <input name="title" maxlength="200" value="${esc(v.title)}" required></label>
+      <label class="field" data-k="targy"><span>Mi az oka? <small>(nem kötelező)</small></span>
+        <input name="reason" maxlength="500" value="${esc(v.reason || '')}" placeholder="pl. nyaraláshoz kellett"></label>
       <div class="grid2" data-k="penz">
         <label class="field"><span>Összeg</span><input name="amount" inputmode="decimal" value="${v.amount ?? ''}" placeholder="pl. 12 000"></label>
         <label class="field"><span>Pénznem</span><select name="currency">
@@ -387,12 +389,13 @@ function itemForm(p, i = null) {
       }
       const occurred = fd.get('occurred_on') || today();
       const due = fd.get('due_on') || null;
+      const reason = kind === 'targy' ? String(fd.get('reason') || '').trim() || null : null;
       if (i) {
         await rpc('admin_update_item', { p_id: i.id, p_direction: fd.get('direction'), p_title: title, p_amount: amount,
-          p_currency: currency, p_occurred_on: occurred, p_due_on: due }, true);
+          p_currency: currency, p_occurred_on: occurred, p_due_on: due, p_reason: reason }, true);
       } else {
         await rpc('admin_add_item', { p_person_id: p.id, p_direction: fd.get('direction'), p_kind: kind, p_title: title,
-          p_amount: amount, p_currency: currency, p_occurred_on: occurred, p_due_on: due }, true);
+          p_amount: amount, p_currency: currency, p_occurred_on: occurred, p_due_on: due, p_reason: reason }, true);
       }
     },
   });

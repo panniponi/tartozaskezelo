@@ -49,6 +49,8 @@ create table if not exists public.items (
   )
 );
 create index if not exists items_person_idx on public.items(person_id);
+-- tárgynál: mi az oka (pénznél az oka maga a megnevezés). Utólag hozzáadva, ezért külön sor.
+alter table public.items add column if not exists reason text check (char_length(reason) <= 500);
 
 -- Törlesztés (pénz) vagy visszaadás (tárgy, összeg nélkül).
 -- source = 'en': én rögzítettem (azonnal jóváhagyott);
@@ -237,6 +239,10 @@ $$;
 
 -- ───────────────────── Admin (csak a tulajdonos) ─────────────────────
 
+-- A régebbi változat (indok mező nélkül) eltávolítása, hogy ne maradjon kettő
+drop function if exists public.admin_add_item(uuid, text, text, text, numeric, text, date, date);
+drop function if exists public.admin_update_item(uuid, text, text, numeric, text, date, date);
+
 create or replace function public.admin_overview() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare v_uid uuid := public._uid();
@@ -279,7 +285,7 @@ end $$;
 
 create or replace function public.admin_add_item(
   p_person_id uuid, p_direction text, p_kind text, p_title text,
-  p_amount numeric, p_currency text, p_occurred_on date, p_due_on date
+  p_amount numeric, p_currency text, p_occurred_on date, p_due_on date, p_reason text default null
 ) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare v_uid uuid := public._uid(); v_id uuid;
@@ -287,18 +293,18 @@ begin
   if not exists (select 1 from public.people where id = p_person_id and owner_id = v_uid) then
     raise exception 'Nincs ilyen személy.';
   end if;
-  insert into public.items(owner_id, person_id, direction, kind, title, amount, currency, occurred_on, due_on)
+  insert into public.items(owner_id, person_id, direction, kind, title, amount, currency, occurred_on, due_on, reason)
   values (v_uid, p_person_id, p_direction, p_kind, btrim(p_title),
           case when p_kind = 'penz' then p_amount end,
           case when p_kind = 'penz' then p_currency end,
-          coalesce(p_occurred_on, current_date), p_due_on)
+          coalesce(p_occurred_on, current_date), p_due_on, nullif(btrim(p_reason), ''))
   returning id into v_id;
   return v_id;
 end $$;
 
 create or replace function public.admin_update_item(
   p_id uuid, p_direction text, p_title text, p_amount numeric, p_currency text,
-  p_occurred_on date, p_due_on date
+  p_occurred_on date, p_due_on date, p_reason text default null
 ) returns void
 language plpgsql security definer set search_path = public as $$
 declare i public.items;
@@ -312,11 +318,13 @@ begin
     amount      = case when i.kind = 'penz' then p_amount end,
     currency    = case when i.kind = 'penz' then p_currency end,
     occurred_on = coalesce(p_occurred_on, occurred_on),
-    due_on      = p_due_on
+    due_on      = p_due_on,
+    reason      = nullif(btrim(p_reason), '')
   where id = p_id
-    and (direction, title, amount, currency, occurred_on, due_on) is distinct from
+    and (direction, title, amount, currency, occurred_on, due_on, reason) is distinct from
         (p_direction, btrim(p_title), case when i.kind = 'penz' then p_amount end,
-         case when i.kind = 'penz' then p_currency end, coalesce(p_occurred_on, occurred_on), p_due_on);
+         case when i.kind = 'penz' then p_currency end, coalesce(p_occurred_on, occurred_on), p_due_on,
+         nullif(btrim(p_reason), ''));
 end $$;
 
 -- p_action: close (lezárás) / reopen (újranyitás) / delete (törölt jelölés) / restore (visszaállítás)
@@ -462,15 +470,15 @@ revoke all on function public._audit(), public._protect(), public._audit_log_rea
 
 revoke all on function public.admin_overview(), public.admin_log(uuid), public.admin_add_person(text),
   public.admin_update_person(uuid, text, boolean),
-  public.admin_add_item(uuid, text, text, text, numeric, text, date, date),
-  public.admin_update_item(uuid, text, text, numeric, text, date, date),
+  public.admin_add_item(uuid, text, text, text, numeric, text, date, date, text),
+  public.admin_update_item(uuid, text, text, numeric, text, date, date, text),
   public.admin_item_state(uuid, text, text), public.admin_add_entry(uuid, numeric, date, text),
   public.admin_entry_state(uuid, text), public.admin_add_comment(uuid, text)
   from public, anon;
 grant execute on function public.admin_overview(), public.admin_log(uuid), public.admin_add_person(text),
   public.admin_update_person(uuid, text, boolean),
-  public.admin_add_item(uuid, text, text, text, numeric, text, date, date),
-  public.admin_update_item(uuid, text, text, numeric, text, date, date),
+  public.admin_add_item(uuid, text, text, text, numeric, text, date, date, text),
+  public.admin_update_item(uuid, text, text, numeric, text, date, date, text),
   public.admin_item_state(uuid, text, text), public.admin_add_entry(uuid, numeric, date, text),
   public.admin_entry_state(uuid, text), public.admin_add_comment(uuid, text)
   to authenticated;

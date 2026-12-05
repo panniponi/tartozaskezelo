@@ -91,7 +91,7 @@ export function chips(item, st) {
 }
 
 // ───────── Előzmény: naplósorok emberi nyelven ─────────
-const FIELD = { title: 'megnevezés', amount: 'összeg', currency: 'pénznem', occurred_on: 'dátum', due_on: 'határidő', direction: 'irány' };
+const FIELD = { title: 'megnevezés', reason: 'ok', amount: 'összeg', currency: 'pénznem', occurred_on: 'dátum', due_on: 'határidő', direction: 'irány' };
 
 function fieldVal(k, v, row) {
   if (v === null || v === undefined || v === '') return '–';
@@ -206,6 +206,7 @@ export function itemSummaryHtml(item, st, view) {
       <div class="chips">${chips(item, st)}</div>
     </div>
     <h3 class="it-title">${esc(item.title)}</h3>
+    ${item.kind === 'targy' && item.reason ? `<div class="it-reason">Oka: ${esc(item.reason)}</div>` : ''}
     <div class="it-amt">${main}</div>
     <div class="it-meta">${meta}</div>`;
 }
