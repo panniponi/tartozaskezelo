@@ -121,6 +121,10 @@ try {
   await sp.click('[data-tab=log]');
   await sp.waitForSelector('.timeline');
   await snap(sp, '04-megosztott-elozmeny');
+  {
+    const t = await sp.textContent('.timeline');
+    for (const ok of ['Te jelezted: utaltam', 'Te megjegyzést írtál', 'Panni új tételt vett fel', 'Panni törlesztést rögzített']) assert.ok(t.includes(ok), `megosztott előzmény: ${ok}`);
+  }
 
   // vissza adminba: jóváhagyás
   await page.click('text=← Mindenki');
@@ -138,7 +142,12 @@ try {
   await page.click('dialog [type=submit]');
   await page.waitForSelector('.it-title:has-text("Koncertjegy (2 db)")');
   await page.click('[data-tab=log]');
-  await page.waitForSelector('text=javította a tételt');
+  await page.waitForSelector('text=javítottad a tételt');
+  {
+    const t = await page.textContent('.timeline');
+    for (const ok of ['Te felvetted a személyt', 'Te jóváhagytad a jelzést', 'Te törölted a tételt', 'Anna jelezte: utaltam', 'Anna megjegyzést írt']) assert.ok(t.includes(ok), `admin előzmény: ${ok}`);
+    assert.ok(!/Te (felvette|rögzített|törölte|javította|jóváhagyta|vett fel)(?![a-záéíóöőúüű])/.test(t), 'admin előzmény: Te + harmadik személyű ige');
+  }
   await snap(page, '05-admin-elozmeny');
   await page.click('[data-tab=items]');
 

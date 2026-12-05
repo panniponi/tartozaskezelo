@@ -109,52 +109,55 @@ export function describe(l, ctx) {
   const item = l.item_id ? ctx.items.get(l.item_id) : null;
   const n = l.new || {}, o = l.old || {};
   const amt = (row, it) => (it?.kind === 'penz' && row.amount != null ? money(row.amount, it.currency) : '');
+  // ige személye: „Te felvetted” / „Anna felvette”
+  const me = who === 'Te';
+  const v = (third, second) => (me ? second : third);
   let what = '';
   let tone = '';
 
   if (l.table === 'people') {
-    if (l.action === 'insert') what = 'felvette a személyt';
+    if (l.action === 'insert') what = v('felvette a személyt', 'felvetted a személyt');
     else {
       const p = [];
-      if (o.name !== n.name) p.push(`átnevezte: „${esc(o.name)}” → „${esc(n.name)}”`);
-      if (o.share_enabled !== n.share_enabled) p.push(n.share_enabled ? 'bekapcsolta a megosztott linket' : 'kikapcsolta a megosztott linket');
-      what = p.join(', ') || 'módosította a személyt';
+      if (o.name !== n.name) p.push(`${v('átnevezte', 'átnevezted')}: „${esc(o.name)}” → „${esc(n.name)}”`);
+      if (o.share_enabled !== n.share_enabled) p.push(n.share_enabled ? v('bekapcsolta', 'bekapcsoltad') + ' a megosztott linket' : v('kikapcsolta', 'kikapcsoltad') + ' a megosztott linket');
+      what = p.join(', ') || v('módosította a személyt', 'módosítottad a személyt');
     }
   } else if (l.table === 'items') {
     if (l.action === 'insert') {
-      what = `új tételt vett fel (${esc(directionLabel(n, ctx.view).toLowerCase())})` +
+      what = `új tételt ${v('vett', 'vettél')} fel (${esc(directionLabel(n, ctx.view).toLowerCase())})` +
         (n.kind === 'penz' ? `: <b>${money(n.amount, n.currency)}</b>` : ': tárgy');
       tone = 'new';
-    } else if (!o.deleted_at && n.deleted_at) { what = 'törölte a tételt'; tone = 'del'; }
-    else if (o.deleted_at && !n.deleted_at) what = 'visszaállította a tételt';
-    else if (!o.closed_at && n.closed_at) { what = 'lezárta a tételt' + (n.close_note ? `: „${esc(n.close_note)}”` : ''); tone = 'ok'; }
-    else if (o.closed_at && !n.closed_at) what = 'újranyitotta a tételt';
+    } else if (!o.deleted_at && n.deleted_at) { what = v('törölte', 'törölted') + ' a tételt'; tone = 'del'; }
+    else if (o.deleted_at && !n.deleted_at) what = v('visszaállította', 'visszaállítottad') + ' a tételt';
+    else if (!o.closed_at && n.closed_at) { what = v('lezárta', 'lezártad') + ' a tételt' + (n.close_note ? `: „${esc(n.close_note)}”` : ''); tone = 'ok'; }
+    else if (o.closed_at && !n.closed_at) what = v('újranyitotta', 'újranyitottad') + ' a tételt';
     else {
       const p = Object.keys(FIELD).filter((k) => JSON.stringify(o[k]) !== JSON.stringify(n[k]))
         .filter((k) => !(k === 'currency' && o.amount !== n.amount))
         .map((k) => `${FIELD[k]}: ${esc(fieldVal(k, o[k], o))} → ${esc(fieldVal(k, n[k], n))}`);
-      what = `javította a tételt (${p.join('; ') || 'apró módosítás'})`;
+      what = `${v('javította', 'javítottad')} a tételt (${p.join('; ') || 'apró módosítás'})`;
       tone = 'edit';
     }
   } else if (l.table === 'entries') {
     const a = amt(l.action === 'insert' ? n : o, item);
     if (l.action === 'insert') {
       if (n.source === 'partner') {
-        what = item?.kind === 'penz' ? `jelezte: <b>utaltam ${a}</b>` : 'jelezte: <b>visszaadtam</b>';
+        what = item?.kind === 'penz' ? `${v('jelezte', 'jelezted')}: <b>utaltam ${a}</b>` : `${v('jelezte', 'jelezted')}: <b>visszaadtam</b>`;
         what += ' – jóváhagyásra vár';
         tone = 'pending';
       } else {
-        what = item?.kind === 'penz' ? `törlesztést rögzített: <b>${a}</b>` : 'visszaadottnak jelölte';
+        what = item?.kind === 'penz' ? `törlesztést ${v('rögzített', 'rögzítettél')}: <b>${a}</b>` : `visszaadottnak ${v('jelölte', 'jelölted')}`;
         tone = 'ok';
       }
       if (n.note) what += ` („${esc(n.note)}”)`;
-    } else if (o.status === 'fuggo' && n.status === 'jovahagyva') { what = `jóváhagyta a jelzést${a ? ` (${a})` : ''}`; tone = 'ok'; }
-    else if (o.status === 'fuggo' && n.status === 'elutasitva') { what = `elutasította a jelzést${a ? ` (${a})` : ''}`; tone = 'del'; }
-    else if (!o.deleted_at && n.deleted_at) { what = `törölte a törlesztést${a ? ` (${a})` : ''}`; tone = 'del'; }
-    else if (o.deleted_at && !n.deleted_at) what = `visszaállította a törlesztést${a ? ` (${a})` : ''}`;
-    else what = 'módosította a törlesztést';
+    } else if (o.status === 'fuggo' && n.status === 'jovahagyva') { what = `${v('jóváhagyta', 'jóváhagytad')} a jelzést${a ? ` (${a})` : ''}`; tone = 'ok'; }
+    else if (o.status === 'fuggo' && n.status === 'elutasitva') { what = `${v('elutasította', 'elutasítottad')} a jelzést${a ? ` (${a})` : ''}`; tone = 'del'; }
+    else if (!o.deleted_at && n.deleted_at) { what = `${v('törölte', 'törölted')} a törlesztést${a ? ` (${a})` : ''}`; tone = 'del'; }
+    else if (o.deleted_at && !n.deleted_at) what = `${v('visszaállította', 'visszaállítottad')} a törlesztést${a ? ` (${a})` : ''}`;
+    else what = v('módosította', 'módosítottad') + ' a törlesztést';
   } else if (l.table === 'comments') {
-    what = `megjegyzést írt: „${esc(n.body)}”`;
+    what = `megjegyzést ${v('írt', 'írtál')}: „${esc(n.body)}”`;
     tone = 'comment';
   }
   return { at: l.at, who, item: item?.title || '', what, tone };
