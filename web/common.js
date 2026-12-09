@@ -103,6 +103,8 @@ function fieldVal(k, v, row) {
 
 // Egy pénzes tétel összege és az akkori hátralék a napló időpontjában (lezárásnál, törlésnél)
 const ts = (x) => Date.parse(x);
+// „Ő tartozik” → „ő tartozik”, de a név nagybetűs marad („Panni tartozik”)
+const lowerFirst = (t) => (t.startsWith(OWNER) ? t : t.charAt(0).toLowerCase() + t.slice(1));
 function amountAt(row, l, ctx) {
   if (row.kind !== 'penz' || row.amount == null) return '';
   const paid = (ctx.entries || []).filter((e) => e.item_id === row.id && e.status === 'jovahagyva'
@@ -138,7 +140,7 @@ export function describe(l, ctx) {
     }
   } else if (l.table === 'items') {
     if (l.action === 'insert') {
-      what = `új tételt ${v('vett', 'vettél')} fel (${esc(directionLabel(n, ctx.view).toLowerCase())})` +
+      what = `új tételt ${v('vett', 'vettél')} fel (${esc(lowerFirst(directionLabel(n, ctx.view)))})` +
         (n.kind === 'penz' ? `: <b>${money(n.amount, n.currency)}</b>` : ': tárgy');
       tone = 'new';
     } else if (!o.deleted_at && n.deleted_at) {

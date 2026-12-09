@@ -162,6 +162,17 @@ try {
     assert.match(t, /Te lezártad a tételt \(12\s?000 Ft, ebből visszafizetve 7000 Ft; a maradék 5000 Ft elengedve\): „megbeszéltük”/, 'lezárás összeggel');
     assert.match(t, /Te törölted a tételt/);
   }
+  // ugyanez az adós (Anna) oldalán is
+  await sp.reload();
+  await sp.waitForSelector('h1:has-text("Anna")');
+  await sp.click('[data-tab=log]');
+  {
+    const t = await sp.textContent('.timeline');
+    assert.match(t, /Panni lezárta a tételt \(12\s?000 Ft, ebből visszafizetve 7000 Ft; a maradék 5000 Ft elengedve\): „megbeszéltük”/, 'adós oldala: lezárás összeggel');
+    assert.match(t, /Panni törölte a tételt/);
+    assert.match(t, /\(Panni tartozik\)/, 'a név nagybetűs marad');
+  }
+  await snap(sp, '05b-megosztott-lezaras');
   {
     const t = await page.textContent('.timeline');
     for (const ok of ['Te felvetted a személyt', 'Te jóváhagytad a jelzést', 'Te törölted a tételt', 'Anna jelezte: utaltam', 'Anna megjegyzést írt']) assert.ok(t.includes(ok), `admin előzmény: ${ok}`);
