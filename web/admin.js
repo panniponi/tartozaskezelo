@@ -272,7 +272,7 @@ async function loadLog(p) {
   const box = document.getElementById('tab-log');
   try {
     const log = await rpc('admin_log', { p_person_id: p.id }, true);
-    box.innerHTML = historyHtml(log, { view: 'admin', personName: p.name, items: new Map(p.items.map((i) => [i.id, i])) });
+    box.innerHTML = historyHtml(log, { view: 'admin', personName: p.name, items: new Map(p.items.map((i) => [i.id, i])), entries: p.entries });
   } catch (e) {
     if (e instanceof AuthError) return showLogin(e.message);
     box.innerHTML = `<div class="notice warn">${esc(e.message)}</div>`;

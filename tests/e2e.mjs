@@ -149,8 +149,19 @@ try {
   await page.fill('dialog [name=title]', 'Koncertjegy (2 db)');
   await page.click('dialog [type=submit]');
   await page.waitForSelector('.it-title:has-text("Koncertjegy (2 db)")');
+  // lezárás hátralékkal: az előzményben ott marad az összeg és az elengedett rész
+  await page.click('.item:has-text("Koncertjegy") [data-act=close]');
+  await page.waitForSelector('dialog .notice.warn');
+  await page.fill('dialog [name=note]', 'megbeszéltük');
+  await page.click('dialog [type=submit]');
+  await page.waitForSelector('text=Nincs nyitott tétel', { state: 'detached' }).catch(() => {});
   await page.click('[data-tab=log]');
   await page.waitForSelector('text=javítottad a tételt');
+  {
+    const t = await page.textContent('.timeline');
+    assert.match(t, /Te lezártad a tételt \(12\s?000 Ft, ebből visszafizetve 7000 Ft; a maradék 5000 Ft elengedve\): „megbeszéltük”/, 'lezárás összeggel');
+    assert.match(t, /Te törölted a tételt/);
+  }
   {
     const t = await page.textContent('.timeline');
     for (const ok of ['Te felvetted a személyt', 'Te jóváhagytad a jelzést', 'Te törölted a tételt', 'Anna jelezte: utaltam', 'Anna megjegyzést írt']) assert.ok(t.includes(ok), `admin előzmény: ${ok}`);

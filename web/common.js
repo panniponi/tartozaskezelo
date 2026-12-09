@@ -101,7 +101,20 @@ function fieldVal(k, v, row) {
   return `„${v}”`;
 }
 
-// ctx: { view: 'admin'|'partner', personName, items: Map(id → item) }
+// Egy pénzes tétel összege és az akkori hátralék a napló időpontjában (lezárásnál, törlésnél)
+const ts = (x) => Date.parse(x);
+function amountAt(row, l, ctx) {
+  if (row.kind !== 'penz' || row.amount == null) return '';
+  const paid = (ctx.entries || []).filter((e) => e.item_id === row.id && e.status === 'jovahagyva'
+      && e.decided_at && ts(e.decided_at) <= ts(l.at) && !(e.deleted_at && ts(e.deleted_at) <= ts(l.at)))
+    .reduce((sum, e) => sum + Number(e.amount), 0);
+  const left = Number(row.amount) - paid;
+  let t = `<b>${money(row.amount, row.currency)}</b>`;
+  if (paid > 0 || left <= 0) t += left > 0 ? `, ebből visszafizetve ${money(paid, row.currency)}` : ', teljesen visszafizetve';
+  return { t, left };
+}
+
+// ctx: { view: 'admin'|'partner', personName, items: Map(id → item), entries: [...] }
 export function describe(l, ctx) {
   const who = l.actor === 'partner'
     ? (ctx.view === 'admin' ? ctx.personName : 'Te')
@@ -128,10 +141,22 @@ export function describe(l, ctx) {
       what = `új tételt ${v('vett', 'vettél')} fel (${esc(directionLabel(n, ctx.view).toLowerCase())})` +
         (n.kind === 'penz' ? `: <b>${money(n.amount, n.currency)}</b>` : ': tárgy');
       tone = 'new';
-    } else if (!o.deleted_at && n.deleted_at) { what = v('törölte', 'törölted') + ' a tételt'; tone = 'del'; }
-    else if (o.deleted_at && !n.deleted_at) what = v('visszaállította', 'visszaállítottad') + ' a tételt';
-    else if (!o.closed_at && n.closed_at) { what = v('lezárta', 'lezártad') + ' a tételt' + (n.close_note ? `: „${esc(n.close_note)}”` : ''); tone = 'ok'; }
-    else if (o.closed_at && !n.closed_at) what = v('újranyitotta', 'újranyitottad') + ' a tételt';
+    } else if (!o.deleted_at && n.deleted_at) {
+      const a = amountAt(n, l, ctx);
+      what = v('törölte', 'törölted') + ' a tételt' + (a ? ` (${a.t})` : ''); tone = 'del';
+    } else if (o.deleted_at && !n.deleted_at) {
+      const a = amountAt(n, l, ctx);
+      what = v('visszaállította', 'visszaállítottad') + ' a tételt' + (a ? ` (${a.t})` : '');
+    } else if (!o.closed_at && n.closed_at) {
+      const a = amountAt(n, l, ctx);
+      what = v('lezárta', 'lezártad') + ' a tételt';
+      if (a) what += ` (${a.t}${a.left > 0 ? `; a maradék <b>${money(a.left, n.currency)}</b> elengedve` : ''})`;
+      if (n.close_note) what += `: „${esc(n.close_note)}”`;
+      tone = 'ok';
+    } else if (o.closed_at && !n.closed_at) {
+      const a = amountAt(n, l, ctx);
+      what = v('újranyitotta', 'újranyitottad') + ' a tételt' + (a ? ` (${a.t})` : '');
+    }
     else {
       const p = Object.keys(FIELD).filter((k) => JSON.stringify(o[k]) !== JSON.stringify(n[k]))
         .filter((k) => !(k === 'currency' && o.amount !== n.amount))

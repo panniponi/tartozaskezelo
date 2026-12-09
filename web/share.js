@@ -71,7 +71,7 @@ function render(d) {
         <div class="items">${rest.map((i) => card(d, i, states.get(i.id))).join('')}</div></details>` : ''}
     </section>
     <section ${tab === 'log' ? '' : 'hidden'}>
-      ${historyHtml(d.log, { view: 'partner', personName: d.name, items: new Map(d.items.map((i) => [i.id, i])) })}
+      ${historyHtml(d.log, { view: 'partner', personName: d.name, items: new Map(d.items.map((i) => [i.id, i])), entries: d.entries })}
     </section>
     <p class="mini" style="margin-top:28px">Ezt a linket csak neked szánták, ne küldd tovább.</p>`;
 
